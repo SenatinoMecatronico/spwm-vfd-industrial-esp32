@@ -39,21 +39,6 @@ $$I_{F(\text{PC817})} = \frac{24.0\text{ V} - 1.2\text{ V}}{4700\text{ }\Omega} 
 * **Frecuencia de corte del filtro LC primario:**
   $$f_c = \frac{1}{2\pi\sqrt{L \cdot C}} = \frac{1}{2\pi\sqrt{400 \times 10^{-6}\text{ H} \cdot 1 \times 10^{-6}\text{ F}}} \approx 7.95\text{ kHz}$$
 
----
-
-## 4. Evolución Experimental y Mediciones en Banco (multímetro UNI-T UT89XD)
-
-Durante el desarrollo se registraron cuatro iteraciones de hardware, documentando el impacto real del medio de montaje y del filtrado de salida a $60.0\text{ Hz}$:
-
-| Iteración de Hardware | Configuración de Salida y Filtro | Voltaje AC Baja (Salida Inversor) | Voltaje AC Alta (Secundario Trafo) | Observación Técnica en Laboratorio |
-| :--- | :--- | :---: | :---: | :--- |
-| **Iteración 1: Protoboard** | Sin filtro LC, conexiones con jumpers | $\sim 1.0\text{ V} \rightarrow 0\text{ V}$ | $0.0\text{ VAC}$ | Bloqueo UVLO del Bootstrap por resistencia de contacto e inductancia parásita en protoboard. |
-| **Iteración 2: Placa FR4 Potencia (v1)** | Acople $1000\text{ }\mu\text{F}$ + Resistencia serie $100\text{ }\Omega$ ($5\text{ W}$) en toma $12\text{ V}$ | **$7.83\text{ VAC}$** *(Teórico: 7.83 VAC (Teórico: 7.80 V, Error: 0.38%)* | **$59.87\text{ VAC}$** | La resistencia de $100\text{ }\Omega$ actuaba como divisor de tensión quedándose con $\sim 3.7\text{ V}$. Lectura de $9.3\text{ kHz}$ por rizado. |
-| **Iteración 3: Placa FR4 Potencia (v2)** | $2\times 100\text{ }\Omega$ en paralelo ($50\text{ }\Omega$) + Capacitor `CL21 0.047uF` en toma $9\text{ V}$ | $7.83\text{ VAC}$ | **$109.8\text{ VAC}$** | El capacitor `CL21` absorbió el rizado de la portadora en alta tensión estabilizando la lectura en **$60.0\text{ Hz}$**. |
-| **Iteración 4: Tarjeta 1 + Placa Potencia + Filtro LC** | **2 Toroides de $200\text{ }\mu\text{H}$ en serie ($400\text{ }\mu\text{H}$) + $1\text{ }\mu\text{F}$ ($400\text{ V}$)** | **$7.30\text{ VAC}$** (en devanado) | **$167.7\text{ VAC}$** | Eliminación de pérdidas resistivas por calor (+57.9 VAC adicionales), control PLC LOGO! y SCADA Wi-Fi activos. |
-
----
-
 ## 5. Bitácora de Fallas y Soluciones (Troubleshooting)
 
 1. **Tensión fija de $1.56\text{ V}$ y $0.77\text{ V}$ en el Pin 6 (`Vo`) de los optoacopladores `6N137`:**
