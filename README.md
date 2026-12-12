@@ -4,34 +4,24 @@ Diseño, cálculo, prototipado en placas perforadas FR4 (asistido por **KiCad**)
 
 El sistema integra aislamiento galvánico doble (óptico de alta velocidad para potencia y estándar industrial IEC 61131-2 a $24\text{ VDC}$ para mando desde un **PLC Siemens LOGO! 230RCEo**), interfaz local con pantalla **OLED I2C** y encoder incremental **`KY-040`**, y un servidor **SCADA Web Wi-Fi** embebido para control y telemetría móvil.
 
----
 
-## 1. Arquitectura Modular del Sistema
+## A. Cálculos Principales
 
-Para garantizar inmunidad al ruido electromagnético de conmutación ($10\text{ kHz}$) y aislar galvánicamente la lógica de control ($3.3\text{ VDC}$) de la etapa de potencia ($24\text{ VDC} \rightarrow 220\text{ VAC}$), el hardware se divide en dos tarjetas independientes sobre fibra de vidrio FR4:
-
-
-
-## 2. Especificaciones Técnicas de Diseño
-
-
-## 3. Cálculos Principales
-
-### 3.1 Polarización de los Optoacopladores Rápidos 6N137 ($R_{\text{LED}} = 270\text{ }\Omega$)
+### A.1 Polarización de los Optoacopladores Rápidos 6N137 ($R_{\text{LED}} = 270\text{ }\Omega$)
 Para garantizar una conmutación limpia a $10\text{ kHz}$ sin superar el límite de corriente de los pines GPIO del ESP32 ($3.3\text{ V}$) y considerando $V_F \approx 1.4\text{ V}$:
 
 $$I_F = \frac{V_{\text{GPIO}} - V_F}{R_{\text{LED}}} = \frac{3.3\text{ V} - 1.4\text{ V}}{270\text{ }\Omega} \approx 7.04\text{ mA}$$
 
-### 3.2 Corriente Pico de Disparo de Compuerta en el IR2110 ($R_G = 10\text{ }\Omega$)
+### A.2 Corriente Pico de Disparo de Compuerta en el IR2110 ($R_G = 10\text{ }\Omega$)
 Alimentando el riel $V_{CC}$ del driver `IR2110` con $12.0\text{ VDC}$:
 
 $$I_{G(\text{pico})} = \frac{V_{CC}}{R_G} = \frac{12.0\text{ V}}{10\text{ }\Omega} = 1.2\text{ A}$$
 
-### 3.3 Aislamiento de Entradas de $24\text{ VDC}$ desde el PLC LOGO! ($R_{\text{PLC}} = 4.7\text{ k}\Omega$)
+### A.3 Aislamiento de Entradas de $24\text{ VDC}$ desde el PLC LOGO! ($R_{\text{PLC}} = 4.7\text{ k}\Omega$)
 
 $$I_{F(\text{PC817})} = \frac{24.0\text{ V} - 1.2\text{ V}}{4700\text{ }\Omega} \approx 4.85\text{ mA} \quad \Big| \quad P_R = (0.00485\text{ A})^2 \times 4700\text{ }\Omega \approx 0.11\text{ W}$$
 
-### 3.4 Diseño del Filtro Reactivo LC ($L = 400\text{ }\mu\text{H}$, $C = 1.0\text{ }\mu\text{F}$)
+### A.4 Diseño del Filtro Reactivo LC ($L = 400\text{ }\mu\text{H}$, $C = 1.0\text{ }\mu\text{F}$)
 * **Reactancia a la frecuencia fundamental ($60\text{ Hz}$):**
   $$X_{L(60\text{ Hz})} = 2\pi \cdot (60\text{ Hz}) \cdot (400 \times 10^{-6}\text{ H}) = 0.151\text{ }\Omega$$
 * **Reactancia a la frecuencia portadora ($10\text{ kHz}$):**
@@ -39,7 +29,7 @@ $$I_{F(\text{PC817})} = \frac{24.0\text{ V} - 1.2\text{ V}}{4700\text{ }\Omega} 
 * **Frecuencia de corte del filtro LC primario:**
   $$f_c = \frac{1}{2\pi\sqrt{L \cdot C}} = \frac{1}{2\pi\sqrt{400 \times 10^{-6}\text{ H} \cdot 1 \times 10^{-6}\text{ F}}} \approx 7.95\text{ kHz}$$
 
-## 5. Bitácora de Fallas y Soluciones (Troubleshooting)
+## B. Bitácora de Fallas y Soluciones (Troubleshooting)
 
 1. **Tensión fija de $1.56\text{ V}$ y $0.77\text{ V}$ en el Pin 6 (`Vo`) de los optoacopladores `6N137`:**
    * *Diagnóstico:* Al realizar pruebas de continuidad en frío sobre la primera placa soldada, se detectó una unión abierta entre la resistencia *pull-up* `R3` ($1\text{ k}\Omega$) y el Pin 6 de `U1`. Al ser una salida de colector abierto, el nodo `HIN` quedaba flotante e incapaz de excitar al `IR2110`.
@@ -56,5 +46,5 @@ $$I_{F(\text{PC817})} = \frac{24.0\text{ V} - 1.2\text{ V}}{4700\text{ }\Omega} 
 
 ---
 
-## 6. Próxima Etapa (En Desarrollo)
+## C. Próxima Etapa (En Desarrollo)
 * **Arquitectura Industrial Directa ($310\text{ VDC} \rightarrow 220\text{ VAC}$ sin transformador de $60\text{ Hz}$):** Etapa rectificadora con puente `KBPC3510`, circuito de precarga de Bus DC con termistor NTC y relé de bypass, Puente H completo de alta tensión con 4 MOSFETs **`IRF840` ($500\text{ V}$)** y diodos **`UF4007`**, y lazo cerrado de tensión/corriente mediante sensores **`ZMPT101B`** y **`ZMCT103C`**.
